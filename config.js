@@ -1,5 +1,5 @@
 /* CONFIGURACIÓN: reemplaza estos dos valores por los de tu proyecto Supabase. */
 window.EGO_CONFIG = {
-  SUPABASE_URL: 'https://TU-PROYECTO.supabase.co',
-  SUPABASE_ANON_KEY: 'PEGA_AQUI_TU_SUPABASE_ANON_KEY'
+  SUPABASE_URL: 'https://txhpxsaetwbfqvqdgqvu.supabase.co/rest/v1/',
+  SUPABASE_ANON_KEY: 'sb_publishable_IbRjlbyG35-qGQJMIAJvIA_LnyYL8mj'
 };
