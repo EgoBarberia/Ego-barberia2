@@ -1,39 +1,130 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080808"><meta name="description" content="EGO Barbería — control de cortes, comisiones, pagos y gastos.">
-  <title>EGO Barbería</title><link rel="icon" href="assets/logo-ego.webp"><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="EGO Barbería — control de cortes, comisiones, pagos y gastos.">
+  <title>EGO Barbería</title>
+  <link rel="icon" href="assets/logo-ego.webp">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="toast" class="toast" role="status"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <main id="login-view" class="login-wrap">
     <section class="login-card">
       <img class="login-logo" src="assets/logo-ego.webp" alt="EGO Barbería">
-      <p class="eyebrow">SISTEMA DE GESTIÓN</p><h1>Bienvenido</h1><p class="muted">Ingresa con tu usuario asignado.</p>
-      <form id="login-form"><label>Usuario<input id="login-user" autocomplete="username" placeholder="Ej. 01 o EGO01" required></label><label>Contraseña<input id="login-password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required></label><button class="btn primary full" type="submit">Ingresar</button></form>
+      <p class="eyebrow">SISTEMA DE GESTIÓN</p>
+      <h1>Bienvenido</h1>
+      <p class="muted">Ingresa con tu usuario asignado.</p>
+      <form id="login-form">
+        <label>Usuario<input id="login-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ej. 01 o EGO01" required></label>
+        <label>Contraseña<input id="login-password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required></label>
+        <button class="btn primary full" type="submit">Ingresar</button>
+      </form>
       <p class="login-foot">Acceso exclusivo para el equipo EGO.</p>
     </section>
   </main>
+
   <div id="app-view" class="app hidden">
-    <aside class="sidebar"><div class="brand"><img src="assets/logo-ego.webp" alt="EGO"><span>EGO <small>BARBERÍA</small></span></div>
-      <nav id="main-nav"><button class="nav-item active" data-page="dashboard">▦ <span>Resumen</span></button><button class="nav-item" data-page="new-sale">＋ <span>Registrar corte</span></button><button class="nav-item" data-page="my-balance">◷ <span>Mi balance</span></button><button class="nav-item" data-page="payments">⇄ <span>Pagos a barbería</span></button><button class="nav-item admin-only" data-page="expenses">− <span>Gastos</span></button><button class="nav-item admin-only" data-page="reports">▤ <span>Estadísticas</span></button><button class="nav-item admin-only" data-page="team">♙ <span>Equipo</span></button></nav>
-      <div class="sidebar-bottom"><div class="user-chip"><div class="avatar" id="avatar">E</div><div><strong id="side-name">Usuario</strong><small id="side-role">Barbero</small></div></div><button id="logout-btn" class="logout">↪ Cerrar sesión</button></div>
+    <button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Cerrar menú"></button>
+    <aside id="sidebar" class="sidebar" aria-label="Menú principal">
+      <div class="brand"><img src="assets/logo-ego.webp" alt=""><span>EGO <small>BARBERÍA</small></span></div>
+      <nav id="main-nav">
+        <button class="nav-item active" data-page="dashboard" type="button"><span class="nav-icon">▦</span><span>Resumen</span></button>
+        <button class="nav-item" data-page="new-sale" type="button"><span class="nav-icon">＋</span><span>Registrar corte</span></button>
+        <button class="nav-item" data-page="my-balance" type="button"><span class="nav-icon">◷</span><span>Mi balance</span></button>
+        <button class="nav-item" data-page="payments" type="button"><span class="nav-icon">⇄</span><span>Pagos a barbería</span></button>
+        <button class="nav-item admin-only" data-page="expenses" type="button"><span class="nav-icon">−</span><span>Gastos</span></button>
+        <button class="nav-item admin-only" data-page="reports" type="button"><span class="nav-icon">▤</span><span>Estadísticas</span></button>
+        <button class="nav-item admin-only" data-page="team" type="button"><span class="nav-icon">♙</span><span>Equipo</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><div class="avatar" id="avatar">E</div><div class="user-meta"><strong id="side-name">Usuario</strong><small id="side-role">Barbero</small></div></div>
+        <button id="logout-btn" class="logout" type="button">↪ Cerrar sesión</button>
+      </div>
     </aside>
-    <section class="main-area"><header class="topbar"><button id="menu-toggle" class="menu-toggle">☰</button><div><p class="eyebrow">EGO BARBERÍA</p><h2 id="page-title">Resumen</h2></div><div class="top-right"><span id="today-label"></span><span class="online-dot"></span></div></header>
+
+    <section class="main-area">
+      <header class="topbar">
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="topbar-title"><p class="eyebrow">EGO BARBERÍA</p><h2 id="page-title">Resumen</h2></div>
+        <div class="top-right"><span id="today-label"></span><span class="online-dot" aria-label="Conectado"></span></div>
+      </header>
+
       <div class="content">
-        <section class="page active" id="page-dashboard"><div class="welcome-row"><div><h1>Hola, <span id="welcome-name">—</span></h1><p class="muted" id="welcome-sub">Este es el resumen de tu actividad.</p></div><select id="dashboard-period" class="period-select"><option value="today">Hoy</option><option value="week">Esta semana</option><option value="month" selected>Este mes</option></select></div>
-          <div class="stats-grid"><article class="stat-card"><span>Ventas registradas</span><strong id="stat-sales">$0</strong><small id="stat-sales-count">0 servicios</small></article><article class="stat-card"><span>Tu comisión</span><strong id="stat-commission">$0</strong><small>Según tus servicios</small></article><article class="stat-card admin-only"><span>Parte de barbería</span><strong id="stat-shop">$0</strong><small>Antes de gastos</small></article><article class="stat-card admin-only"><span>Gastos del periodo</span><strong id="stat-expenses">$0</strong><small>Insumos y operación</small></article></div>
-          <div class="panel"><div class="panel-head"><div><h3>Actividad reciente</h3><p class="muted">Últimos cortes registrados</p></div><button class="text-btn" data-goto="new-sale">Registrar corte +</button></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Barbero</th><th>Servicio</th><th>Pago cliente</th><th>Valor</th><th>Comisión</th></tr></thead><tbody id="recent-sales"><tr><td colspan="6" class="empty">Cargando información…</td></tr></tbody></table></div></div>
+        <section class="page active" id="page-dashboard">
+          <div class="welcome-row">
+            <div><h1>Hola, <span id="welcome-name">—</span></h1><p class="muted" id="welcome-sub">Este es el resumen de tu actividad.</p></div>
+            <label class="compact-filter">Periodo<select id="dashboard-period" class="period-select"><option value="today">Hoy</option><option value="week">Esta semana</option><option value="month" selected>Este mes</option><option value="quarter">Este trimestre</option><option value="semester">Este semestre</option><option value="year">Este año</option></select></label>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span>Ventas registradas</span><strong id="stat-sales">$0</strong><small id="stat-sales-count">0 servicios</small></article>
+            <article class="stat-card"><span>Tu comisión</span><strong id="stat-commission">$0</strong><small>Según tus servicios</small></article>
+            <article class="stat-card admin-only"><span>Parte de barbería</span><strong id="stat-shop">$0</strong><small>Antes de gastos</small></article>
+            <article class="stat-card admin-only"><span>Gastos del periodo</span><strong id="stat-expenses">$0</strong><small>Insumos y operación</small></article>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Actividad reciente</h3><p class="muted">Últimos cortes registrados</p></div><button class="text-btn" data-goto="new-sale" type="button">Registrar corte +</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Barbero</th><th>Servicio</th><th>Pago cliente</th><th>Valor</th><th>Comisión</th></tr></thead><tbody id="recent-sales"><tr><td colspan="6" class="empty">Cargando información…</td></tr></tbody></table></div>
+          </div>
         </section>
-        <section class="page" id="page-new-sale"><div class="page-intro"><h1>Registrar corte</h1><p class="muted">Registra el servicio cuando el cliente pague.</p></div><div class="form-panel"><form id="sale-form" class="form-grid"><label>Servicio<select id="sale-type" required><option value="cut">Corte sencillo</option><option value="beard">Corte + barba</option></select></label><label>Forma de pago del cliente<select id="sale-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label><div class="price-preview"><span>Valor del servicio</span><strong id="sale-price">$30.000</strong><small id="sale-split">Tu comisión: $15.000 · Barbería: $15.000</small></div><button class="btn primary" type="submit">Guardar corte</button></form></div><div class="note">El valor y la comisión se calculan automáticamente según tu usuario. Los registros quedan guardados en Supabase.</div></section>
-        <section class="page" id="page-my-balance"><div class="page-intro"><h1>Mi balance</h1><p class="muted">Consulta lo que has producido y lo que has entregado.</p></div><div class="filter-row"><select id="balance-period" class="period-select"><option value="week">Esta semana</option><option value="month" selected>Este mes</option><option value="quarter">Este trimestre</option><option value="semester">Este semestre</option><option value="year">Este año</option></select></div><div class="stats-grid"><article class="stat-card"><span>Servicios realizados</span><strong id="bal-count">0</strong></article><article class="stat-card"><span>Ventas generadas</span><strong id="bal-sales">$0</strong></article><article class="stat-card"><span>Mi comisión</span><strong id="bal-commission">$0</strong></article><article class="stat-card"><span>Entregado a barbería</span><strong id="bal-paid">$0</strong></article></div><div class="panel"><div class="panel-head"><h3>Detalle de servicios</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Servicio</th><th>Forma de pago</th><th>Venta</th><th>Mi comisión</th><th>Barbería</th></tr></thead><tbody id="balance-rows"></tbody></table></div></div></section>
-        <section class="page" id="page-payments"><div class="page-intro"><h1>Pagos a barbería</h1><p class="muted">Registra el dinero que entregas de tu parte correspondiente a la barbería.</p></div><div class="form-panel narrow"><form id="payment-form" class="stack-form"><label>Valor entregado (COP)<input id="payment-amount" type="number" min="1" step="1000" placeholder="Ej. 15000" required></label><label>Forma de entrega<select id="payment-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label><label>Nota (opcional)<input id="payment-note" maxlength="120" placeholder="Ej. Entrega de la jornada"></label><button class="btn primary" type="submit">Registrar entrega</button></form></div><div class="panel"><div class="panel-head"><h3>Mis entregas recientes</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Forma</th><th>Nota</th><th>Valor</th></tr></thead><tbody id="payment-rows"></tbody></table></div></div></section>
-        <section class="page" id="page-expenses"><div class="page-intro"><h1>Gastos de barbería</h1><p class="muted">Control de insumos y gastos operativos. Solo administrador.</p></div><div class="form-panel"><form id="expense-form" class="form-grid"><label>Concepto<input id="expense-title" maxlength="100" placeholder="Ej. Navajas, talco, desinfectante" required></label><label>Categoría<select id="expense-category"><option>Insumos</option><option>Productos</option><option>Servicios públicos</option><option>Arriendo</option><option>Mantenimiento</option><option>Otros</option></select></label><label>Valor (COP)<input id="expense-amount" type="number" min="1" step="1000" required placeholder="Ej. 50000"></label><label>Forma de pago<select id="expense-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label><button class="btn primary" type="submit">Guardar gasto</button></form></div><div class="panel"><div class="panel-head"><h3>Gastos registrados</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Pago</th><th>Valor</th></tr></thead><tbody id="expense-rows"></tbody></table></div></div></section>
-        <section class="page" id="page-reports"><div class="page-intro"><h1>Estadísticas generales</h1><p class="muted">Producción individual y resultado de EGO Barbería.</p></div><div class="filter-row"><select id="report-period" class="period-select"><option value="week">Semanal</option><option value="month">Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year" selected>Anual</option></select></div><div class="stats-grid"><article class="stat-card"><span>Ventas totales</span><strong id="rep-sales">$0</strong></article><article class="stat-card"><span>Comisiones barberos</span><strong id="rep-commissions">$0</strong></article><article class="stat-card"><span>Parte de barbería</span><strong id="rep-shop">$0</strong></article><article class="stat-card"><span>Gastos</span><strong id="rep-expenses">$0</strong></article></div><div class="panel"><div class="panel-head"><h3>Producción por barbero</h3></div><div class="table-wrap"><table><thead><tr><th>Barbero</th><th>Servicios</th><th>Ventas</th><th>Comisión</th><th>Barbería</th><th>Entregado</th><th>Pendiente*</th></tr></thead><tbody id="team-report"></tbody></table></div><p class="table-note">*Pendiente estimado: parte de barbería generada menos entregas registradas. Revisa los pagos reales con el administrador.</p></div></section>
-        <section class="page" id="page-team"><div class="page-intro"><h1>Equipo</h1><p class="muted">Usuarios y actividad. Las cuentas se crean desde Supabase Auth.</p></div><div class="panel"><div class="panel-head"><h3>Personal registrado</h3></div><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Comisión</th><th>Servicios del periodo</th><th>Producción</th></tr></thead><tbody id="team-rows"></tbody></table></div></div><div class="note">Para agregar o cambiar contraseñas, crea el usuario en Supabase → Authentication → Users y registra su perfil en la tabla <code>profiles</code>. Consulta CONFIGURACION.md.</div></section>
-      </div><footer>© EGO BARBERÍA · Sistema interno de gestión</footer>
+
+        <section class="page" id="page-new-sale">
+          <div class="page-intro"><h1>Registrar corte</h1><p class="muted">Registra el servicio cuando el cliente pague.</p></div>
+          <div class="form-panel"><form id="sale-form" class="form-grid">
+            <label>Servicio<select id="sale-type" required><option value="cut">Corte sencillo</option><option value="beard">Corte + barba</option></select></label>
+            <label>Forma de pago del cliente<select id="sale-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label>
+            <div class="price-preview"><span>Valor del servicio</span><strong id="sale-price">$30.000</strong><small id="sale-split">Tu comisión: $15.000 · Barbería: $15.000</small></div>
+            <button class="btn primary" type="submit">Guardar corte</button>
+          </form></div>
+          <div class="note">El valor y la comisión se calculan automáticamente según tu usuario. Los registros quedan guardados en Supabase.</div>
+        </section>
+
+        <section class="page" id="page-my-balance">
+          <div class="page-intro"><h1>Mi balance</h1><p class="muted">Tu producción, comisión y entregas a la barbería.</p></div>
+          <div class="filter-row"><label class="compact-filter">Consultar periodo<select id="balance-period" class="period-select"><option value="week">Semanal</option><option value="month" selected>Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year">Anual</option></select></label></div>
+          <div class="stats-grid balance-grid">
+            <article class="stat-card"><span>Servicios realizados</span><strong id="bal-count">0</strong><small>En el periodo</small></article>
+            <article class="stat-card"><span>Ventas generadas</span><strong id="bal-sales">$0</strong><small>Total cobrado a clientes</small></article>
+            <article class="stat-card"><span>Mi comisión</span><strong id="bal-commission">$0</strong><small>Lo que me corresponde</small></article>
+            <article class="stat-card"><span>Parte de barbería</span><strong id="bal-shop">$0</strong><small>Generada por mis cortes</small></article>
+            <article class="stat-card"><span>Entregado a barbería</span><strong id="bal-paid">$0</strong><small>Nequi + efectivo</small></article>
+            <article class="stat-card"><span>Pendiente estimado</span><strong id="bal-pending">$0</strong><small id="bal-pending-note">Por entregar a la barbería</small></article>
+          </div>
+          <div class="panel"><div class="panel-head"><div><h3>Detalle de servicios</h3><p class="muted" id="balance-period-label">Periodo seleccionado</p></div></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Servicio</th><th>Forma de pago</th><th>Venta</th><th>Mi comisión</th><th>Barbería</th></tr></thead><tbody id="balance-rows"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-payments">
+          <div class="page-intro"><h1>Pagos a barbería</h1><p class="muted">Registra las entregas de dinero que realizas a EGO.</p></div>
+          <div class="form-panel narrow"><form id="payment-form" class="stack-form"><label>Valor entregado (COP)<input id="payment-amount" type="number" min="1" step="1000" inputmode="numeric" placeholder="Ej. 15000" required></label><label>Forma de entrega<select id="payment-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label><label>Nota (opcional)<input id="payment-note" maxlength="120" placeholder="Ej. Entrega de la jornada"></label><button class="btn primary" type="submit">Registrar entrega</button></form></div>
+          <div class="panel"><div class="panel-head"><h3>Entregas recientes</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Forma</th><th>Nota</th><th>Valor</th></tr></thead><tbody id="payment-rows"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-expenses">
+          <div class="page-intro"><h1>Gastos de barbería</h1><p class="muted">Control de insumos y gastos operativos. Solo administrador.</p></div>
+          <div class="form-panel"><form id="expense-form" class="form-grid"><label>Concepto<input id="expense-title" maxlength="100" placeholder="Ej. Navajas, talco, desinfectante" required></label><label>Categoría<select id="expense-category"><option>Insumos</option><option>Productos</option><option>Servicios públicos</option><option>Arriendo</option><option>Mantenimiento</option><option>Otros</option></select></label><label>Valor (COP)<input id="expense-amount" type="number" min="1" step="1000" inputmode="numeric" required placeholder="Ej. 50000"></label><label>Forma de pago<select id="expense-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label><button class="btn primary" type="submit">Guardar gasto</button></form></div>
+          <div class="panel"><div class="panel-head"><h3>Gastos registrados</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Pago</th><th>Valor</th></tr></thead><tbody id="expense-rows"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="page-intro"><h1>Estadísticas generales</h1><p class="muted">Producción individual y resultado de EGO Barbería.</p></div>
+          <div class="filter-row"><label class="compact-filter">Consultar periodo<select id="report-period" class="period-select"><option value="week">Semanal</option><option value="month">Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year" selected>Anual</option></select></label></div>
+          <div class="stats-grid"><article class="stat-card"><span>Ventas totales</span><strong id="rep-sales">$0</strong></article><article class="stat-card"><span>Comisiones barberos</span><strong id="rep-commissions">$0</strong></article><article class="stat-card"><span>Parte de barbería</span><strong id="rep-shop">$0</strong></article><article class="stat-card"><span>Gastos</span><strong id="rep-expenses">$0</strong></article></div>
+          <div class="panel"><div class="panel-head"><h3>Producción por barbero</h3></div><div class="table-wrap"><table><thead><tr><th>Barbero</th><th>Servicios</th><th>Ventas</th><th>Comisión</th><th>Barbería</th><th>Entregado</th><th>Pendiente*</th></tr></thead><tbody id="team-report"></tbody></table></div><p class="table-note">*Pendiente estimado: parte de barbería generada menos entregas registradas dentro del periodo seleccionado.</p></div>
+        </section>
+
+        <section class="page" id="page-team">
+          <div class="page-intro"><h1>Equipo</h1><p class="muted">Usuarios y actividad. Las cuentas se crean desde Supabase Auth.</p></div>
+          <div class="panel"><div class="panel-head"><h3>Personal registrado</h3></div><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Comisión</th><th>Servicios del periodo</th><th>Producción</th></tr></thead><tbody id="team-rows"></tbody></table></div></div>
+          <div class="note">Para agregar o cambiar contraseñas, crea el usuario en Supabase → Authentication → Users y registra su perfil en la tabla <code>profiles</code>.</div>
+        </section>
+      </div>
+      <footer>© EGO BARBERÍA · Sistema interno de gestión</footer>
     </section>
   </div>
-  <script src="config.js"></script><script src="app.js"></script>
-</body></html>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
