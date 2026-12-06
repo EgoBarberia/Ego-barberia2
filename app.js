@@ -9,19 +9,17 @@
   let session=null, profile=null, team=[], sales=[], payments=[], expenses=[];
   let toastTimer=null;
 
-  // Normaliza la URL por si se pegó por error con /rest/v1 al final.
   function projectBaseUrl(){
     try {
       const u = new URL(String(cfg.SUPABASE_URL || '').trim());
       if (u.protocol !== 'https:') return '';
-      u.pathname = '';
-      u.search = '';
-      u.hash = '';
+      u.pathname = ''; u.search = ''; u.hash = '';
       return u.origin;
     } catch { return ''; }
   }
   const baseUrl = projectBaseUrl();
   const apiReady = () => !!(baseUrl && cfg.SUPABASE_ANON_KEY && !String(cfg.SUPABASE_ANON_KEY).includes('PEGA_AQUI'));
+
   async function request(path, opts={}) {
     if (!apiReady()) throw new Error('Falta configurar la URL y la clave pública de Supabase en config.js.');
     const headers = {
@@ -157,7 +155,45 @@
     $('bal-paid').textContent=money(paid);$('bal-pending').textContent=money(Math.max(0,pending));
     $('bal-pending-note').textContent=pending<0?`Saldo a favor: ${money(Math.abs(pending))}`:'Por entregar a la barbería';
     $('balance-period-label').textContent=periodLabel(period);
-    $('balance-rows').innerHTML=mine.length?mine.map(x=>`<tr><td>${dateFmt(x.created_at)}</td><td>${serviceName(x.service_type)}</td><td>${methodName(x.payment_method)}</td><td>${money(x.amount)}</td><td class="tag">${money(x.barber_share)}</td><td>${money(x.shop_share)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No hay servicios en este periodo.</td></tr>';
+    $('balance-rows').innerHTML=mine.length?mine.map(x=>`
+      <tr>
+        <td>${dateFmt(x.created_at)}</td>
+        <td>${serviceName(x.service_type)}</td>
+        <td>${methodName(x.payment_method)}</td>
+        <td>${money(x.amount)}</td>
+        <td class="tag">${money(x.barber_share)}</td>
+        <td>${money(x.shop_share)}</td>
+        <td><button type="button" class="btn-delete-sale" data-delete-sale="${esc(x.id)}" aria-label="Eliminar ${serviceName(x.service_type)}">🗑️ Eliminar</button></td>
+      </tr>`).join(''):'<tr><td colspan="7" class="empty">No hay servicios en este periodo.</td></tr>';
+  }
+  async function deleteSale(saleId, button){
+    const sale=sales.find(x=>String(x.id)===String(saleId));
+    if(!sale || sale.barber_id!==session.user.id){
+      toast('No puedes eliminar este servicio.');
+      return;
+    }
+    const confirmed=window.confirm(
+      `¿Seguro que deseas eliminar este ${serviceName(sale.service_type)}?\n\n`+
+      `Valor: ${money(sale.amount)}\n\nEsta acción no se puede deshacer.`
+    );
+    if(!confirmed)return;
+    button.disabled=true;
+    button.textContent='Eliminando…';
+    try{
+      const result=await api('sales?id=eq.'+encodeURIComponent(saleId),{
+        method:'DELETE',
+        headers:{Prefer:'return=representation'}
+      });
+      if(!Array.isArray(result)||result.length===0){
+        throw new Error('Supabase no confirmó la eliminación. Verifica los permisos SQL.');
+      }
+      await refresh();
+      toast('Corte eliminado. Los balances se actualizaron.');
+    }catch(err){
+      toast('No se pudo eliminar el corte: '+err.message);
+      button.disabled=false;
+      button.textContent='🗑️ Eliminar';
+    }
   }
   function renderPayments(){
     const mine=payments.filter(x=>isAdmin()||x.barber_id===session.user.id).slice(0,50);
@@ -230,6 +266,10 @@
   $('sale-type').addEventListener('change',updatePrice);
   $('dashboard-period').addEventListener('change',renderDashboard);
   $('balance-period').addEventListener('change',renderBalance);
+  $('balance-rows').addEventListener('click',e=>{
+    const button=e.target.closest('[data-delete-sale]');
+    if(button)deleteSale(button.dataset.deleteSale,button);
+  });
   $('report-period').addEventListener('change',()=>{renderReports();renderTeam();});
   $('sale-form').addEventListener('submit',async e=>{
     e.preventDefault();const s=splitFor($('sale-type').value);
