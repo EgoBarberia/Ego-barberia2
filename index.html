@@ -57,7 +57,8 @@
         <section class="page active" id="page-dashboard">
           <div class="welcome-row">
             <div><h1>Hola, <span id="welcome-name">—</span></h1><p class="muted" id="welcome-sub">Este es el resumen de tu actividad.</p></div>
-            <label class="compact-filter">Periodo<select id="dashboard-period" class="period-select"><option value="today">Hoy</option><option value="week">Esta semana</option><option value="month" selected>Este mes</option><option value="quarter">Este trimestre</option><option value="semester">Este semestre</option><option value="year">Este año</option></select></label>
+            <label class="compact-filter">Periodo<select id="dashboard-period" class="period-select"><option value="today">Hoy</option><option value="week">Semanal</option><option value="month" selected>Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year">Anual</option></select></label>
+            <label class="compact-filter">Fecha de referencia<input class="period-date" id="dashboard-date" type="date"><small id="dashboard-period-label" class="muted"></small></label>
           </div>
           <div class="stats-grid">
             <article class="stat-card"><span>Ventas registradas</span><strong id="stat-sales">$0</strong><small id="stat-sales-count">0 servicios</small></article>
@@ -74,17 +75,21 @@
         <section class="page" id="page-new-sale">
           <div class="page-intro"><h1>Registrar corte</h1><p class="muted">Registra el servicio cuando el cliente pague.</p></div>
           <div class="form-panel"><form id="sale-form" class="form-grid">
+            <label>Fecha del servicio<input id="sale-date" type="date" required></label>
             <label>Servicio<select id="sale-type" required><option value="cut">Corte sencillo</option><option value="beard">Corte + barba</option></select></label>
             <label>Forma de pago del cliente<select id="sale-method"><option value="cash">Efectivo</option><option value="nequi">Nequi</option></select></label>
             <div class="price-preview"><span>Valor del servicio</span><strong id="sale-price">$30.000</strong><small id="sale-split">Tu comisión: $15.000 · Barbería: $15.000</small></div>
             <button class="btn primary" type="submit">Guardar corte</button>
           </form></div>
-          <div class="note">El valor y la comisión se calculan automáticamente según tu usuario. Los registros quedan guardados en Supabase.</div>
+          <div class="note">La fecha aparece automáticamente. Puedes corregirla si estás registrando un servicio de otro día. El valor y la comisión se calculan según tu usuario.</div>
         </section>
 
         <section class="page" id="page-my-balance">
           <div class="page-intro"><h1>Mi balance</h1><p class="muted">Tu producción, comisión y entregas a la barbería.</p></div>
-          <div class="filter-row"><label class="compact-filter">Consultar periodo<select id="balance-period" class="period-select"><option value="week">Semanal</option><option value="month" selected>Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year">Anual</option></select></label></div>
+          <div class="filter-row">
+            <label class="compact-filter">Consultar periodo<select id="balance-period" class="period-select"><option value="week">Semanal</option><option value="month" selected>Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year">Anual</option></select></label>
+            <label class="compact-filter">Fecha de referencia<input class="period-date" id="balance-date" type="date"></label>
+          </div>
           <div class="stats-grid balance-grid">
             <article class="stat-card"><span>Servicios realizados</span><strong id="bal-count">0</strong><small>En el periodo</small></article>
             <article class="stat-card"><span>Ventas generadas</span><strong id="bal-sales">$0</strong><small>Total cobrado a clientes</small></article>
@@ -116,7 +121,10 @@
 
         <section class="page" id="page-reports">
           <div class="page-intro"><h1>Estadísticas generales</h1><p class="muted">Producción individual y resultado de EGO Barbería.</p></div>
-          <div class="filter-row"><label class="compact-filter">Consultar periodo<select id="report-period" class="period-select"><option value="week">Semanal</option><option value="month">Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year" selected>Anual</option></select></label></div>
+          <div class="filter-row">
+            <label class="compact-filter">Consultar periodo<select id="report-period" class="period-select"><option value="week">Semanal</option><option value="month">Mensual</option><option value="quarter">Trimestral</option><option value="semester">Semestral</option><option value="year" selected>Anual</option></select></label>
+            <label class="compact-filter">Fecha de referencia<input class="period-date" id="report-date" type="date"><small id="report-period-label" class="muted"></small></label>
+          </div>
           <div class="stats-grid"><article class="stat-card"><span>Ventas totales</span><strong id="rep-sales">$0</strong></article><article class="stat-card"><span>Comisiones barberos</span><strong id="rep-commissions">$0</strong></article><article class="stat-card"><span>Parte de barbería</span><strong id="rep-shop">$0</strong></article><article class="stat-card"><span>Gastos</span><strong id="rep-expenses">$0</strong></article></div>
           <div class="panel"><div class="panel-head"><h3>Producción por barbero</h3></div><div class="table-wrap"><table><thead><tr><th>Barbero</th><th>Servicios</th><th>Ventas</th><th>Comisión</th><th>Barbería</th><th>Entregado</th><th>Pendiente*</th></tr></thead><tbody id="team-report"></tbody></table></div><p class="table-note">*Pendiente estimado: parte de barbería generada menos entregas registradas dentro del periodo seleccionado.</p></div>
         </section>

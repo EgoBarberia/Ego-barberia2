@@ -3,7 +3,29 @@
   const cfg = window.EGO_CONFIG || {};
   const $ = id => document.getElementById(id);
   const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n||0));
-  const dateFmt = s => new Date(s).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+  function localDateInputValue(d=new Date()){
+    const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function dateFmt(s){
+    if(!s)return '—';
+    const d=new Date(s);
+    return Number.isNaN(d.getTime())?'—':d.toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+  }
+  function dateOnlyFmt(s){
+    if(!s)return '—';
+    const parts=String(s).slice(0,10).split('-').map(Number);
+    if(parts.length!==3||parts.some(Number.isNaN))return dateFmt(s);
+    return new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+  }
+  function selectedAnchor(prefix){
+    const el=$(prefix+'-date');
+    if(el?.value){
+      const [y,m,d]=el.value.split('-').map(Number);
+      return new Date(y,m-1,d,12,0,0,0);
+    }
+    return new Date();
+  }
   const methodName = m => m === 'nequi' ? 'Nequi' : 'Efectivo';
   const serviceName = s => s === 'beard' ? 'Corte + barba' : 'Corte sencillo';
   let session=null, profile=null, team=[], sales=[], payments=[], expenses=[];
@@ -55,31 +77,53 @@
     const map={'EGO01':'ego01@ego-barberia.app','01':'01@ego-barberia.app','02':'02@ego-barberia.app','03':'03@ego-barberia.app'};
     return map[v]||`${v.toLowerCase()}@ego-barberia.app`;
   }
-  function periodBounds(period){
-    const start = new Date(); start.setHours(0,0,0,0);
-    const end = new Date(start);
+  function periodBounds(period, anchor=new Date()){
+    const ref=new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate(),0,0,0,0);
+    const start=new Date(ref), end=new Date(ref);
     if(period==='today'){end.setDate(end.getDate()+1);return {start,end};}
     if(period==='week'){
-      const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);
-      end.setTime(start.getTime());end.setDate(end.getDate()+7);return {start,end};
+      const day=(start.getDay()+6)%7;
+      start.setDate(start.getDate()-day);
+      end.setTime(start.getTime());end.setDate(end.getDate()+7);
+      return {start,end};
     }
-    if(period==='month') start.setDate(1);
-    else if(period==='quarter') start.setMonth(Math.floor(start.getMonth()/3)*3,1);
-    else if(period==='semester') start.setMonth(start.getMonth()<6?0:6,1);
-    else if(period==='year') start.setMonth(0,1);
-    else start.setDate(1);
-    if(period==='month') end.setTime(start.getTime()),end.setMonth(end.getMonth()+1);
-    else if(period==='quarter') end.setTime(start.getTime()),end.setMonth(end.getMonth()+3);
-    else if(period==='semester') end.setTime(start.getTime()),end.setMonth(end.getMonth()+6);
-    else if(period==='year') end.setTime(start.getTime()),end.setFullYear(end.getFullYear()+1);
+    if(period==='month'){
+      start.setDate(1);end.setTime(start.getTime());end.setMonth(end.getMonth()+1);
+    } else if(period==='quarter'){
+      start.setMonth(Math.floor(start.getMonth()/3)*3,1);
+      end.setTime(start.getTime());end.setMonth(end.getMonth()+3);
+    } else if(period==='semester'){
+      start.setMonth(start.getMonth()<6?0:6,1);
+      end.setTime(start.getTime());end.setMonth(end.getMonth()+6);
+    } else if(period==='year'){
+      start.setMonth(0,1);end.setTime(start.getTime());end.setFullYear(end.getFullYear()+1);
+    } else {
+      start.setDate(1);end.setTime(start.getTime());end.setMonth(end.getMonth()+1);
+    }
     return {start,end};
   }
-  function inPeriod(row,period,field='created_at'){
-    const value = new Date(row[field]);
-    const {start,end}=periodBounds(period);
+  function inPeriod(row,period,field='created_at',anchor=new Date()){
+    const value=new Date(row[field]);
+    const {start,end}=periodBounds(period,anchor);
     return value>=start && value<end;
   }
-  function periodLabel(period){return ({today:'Hoy',week:'Esta semana',month:'Este mes',quarter:'Este trimestre',semester:'Este semestre',year:'Este año'})[period]||'Periodo';}
+  function periodLabel(period,anchor=new Date()){
+    const y=anchor.getFullYear(),m=anchor.getMonth();
+    const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    if(period==='today')return `Hoy · ${anchor.toLocaleDateString('es-CO')}`;
+    if(period==='week'){
+      const b=periodBounds('week',anchor), last=new Date(b.end);last.setDate(last.getDate()-1);
+      return `Semana · ${b.start.toLocaleDateString('es-CO')} al ${last.toLocaleDateString('es-CO')}`;
+    }
+    if(period==='month')return `${months[m][0].toUpperCase()+months[m].slice(1)} ${y}`;
+    if(period==='quarter'){
+      const q=Math.floor(m/3), names=[['enero','marzo'],['abril','junio'],['julio','septiembre'],['octubre','diciembre']];
+      return `Trimestre ${q+1} · ${names[q][0]} a ${names[q][1]} ${y}`;
+    }
+    if(period==='semester')return m<6?`Primer semestre · enero a junio ${y}`:`Segundo semestre · julio a diciembre ${y}`;
+    if(period==='year')return `Año ${y}`;
+    return 'Periodo seleccionado';
+  }
   function isAdmin(){return profile?.role==='admin';}
   function splitFor(type){
     const beard=type==='beard';
@@ -132,21 +176,22 @@
     updatePrice();
   }
   function renderDashboard(){
-    const period=$('dashboard-period').value;
-    const mine=sales.filter(x=>(isAdmin()||x.barber_id===session.user.id)&&inPeriod(x,period));
+    const period=$('dashboard-period').value, anchor=selectedAnchor('dashboard');
+    $('dashboard-period-label').textContent=periodLabel(period,anchor);
+    const mine=sales.filter(x=>(isAdmin()||x.barber_id===session.user.id)&&inPeriod(x,period,'created_at',anchor));
     const total=mine.reduce((a,x)=>a+Number(x.amount),0);
     const commission=mine.reduce((a,x)=>a+Number(x.barber_share),0);
     const shop=mine.reduce((a,x)=>a+Number(x.shop_share),0);
     $('stat-sales').textContent=money(total);$('stat-sales-count').textContent=mine.length+' servicios';
     $('stat-commission').textContent=money(commission);$('stat-shop').textContent=money(shop);
-    $('stat-expenses').textContent=money(expenses.filter(x=>inPeriod(x,period)).reduce((a,x)=>a+Number(x.amount),0));
+    $('stat-expenses').textContent=money(expenses.filter(x=>inPeriod(x,period,'created_at',anchor)).reduce((a,x)=>a+Number(x.amount),0));
     const rows=sales.filter(x=>isAdmin()||x.barber_id===session.user.id).slice(0,8);
     $('recent-sales').innerHTML=rows.length?rows.map(x=>`<tr><td>${dateFmt(x.created_at)}</td><td>${esc(nameOf(x.barber_id))}</td><td>${serviceName(x.service_type)}</td><td>${methodName(x.payment_method)}</td><td>${money(x.amount)}</td><td class="tag">${money(x.barber_share)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Todavía no hay cortes registrados.</td></tr>';
   }
   function renderBalance(){
-    const period=$('balance-period').value;
-    const mine=sales.filter(x=>x.barber_id===session.user.id&&inPeriod(x,period));
-    const minePayments=payments.filter(x=>x.barber_id===session.user.id&&inPeriod(x,period));
+    const period=$('balance-period').value, anchor=selectedAnchor('balance');
+    const mine=sales.filter(x=>x.barber_id===session.user.id&&inPeriod(x,period,'created_at',anchor));
+    const minePayments=payments.filter(x=>x.barber_id===session.user.id&&inPeriod(x,period,'created_at',anchor));
     const sum=(arr,key)=>arr.reduce((a,x)=>a+Number(x[key]||0),0);
     const salesTotal=sum(mine,'amount'),commission=sum(mine,'barber_share'),shop=sum(mine,'shop_share'),paid=sum(minePayments,'amount');
     const pending=shop-paid;
@@ -154,7 +199,7 @@
     $('bal-commission').textContent=money(commission);$('bal-shop').textContent=money(shop);
     $('bal-paid').textContent=money(paid);$('bal-pending').textContent=money(Math.max(0,pending));
     $('bal-pending-note').textContent=pending<0?`Saldo a favor: ${money(Math.abs(pending))}`:'Por entregar a la barbería';
-    $('balance-period-label').textContent=periodLabel(period);
+    $('balance-period-label').textContent=periodLabel(period,anchor);
     $('balance-rows').innerHTML=mine.length?mine.map(x=>`
       <tr>
         <td>${dateFmt(x.created_at)}</td>
@@ -205,23 +250,24 @@
   }
   function renderReports(){
     if(!isAdmin())return;
-    const period=$('report-period').value;
-    const ss=sales.filter(x=>inPeriod(x,period)),ee=expenses.filter(x=>inPeriod(x,period));
+    const period=$('report-period').value, anchor=selectedAnchor('report');
+    $('report-period-label').textContent=periodLabel(period,anchor);
+    const ss=sales.filter(x=>inPeriod(x,period,'created_at',anchor)),ee=expenses.filter(x=>inPeriod(x,period,'created_at',anchor));
     const sum=(arr,k)=>arr.reduce((a,x)=>a+Number(x[k]||0),0);
     $('rep-sales').textContent=money(sum(ss,'amount'));$('rep-commissions').textContent=money(sum(ss,'barber_share'));
     $('rep-shop').textContent=money(sum(ss,'shop_share'));$('rep-expenses').textContent=money(sum(ee,'amount'));
     $('team-report').innerHTML=team.map(t=>{
       const a=ss.filter(x=>x.barber_id===t.id);
-      const delivered=payments.filter(x=>x.barber_id===t.id&&inPeriod(x,period));
+      const delivered=payments.filter(x=>x.barber_id===t.id&&inPeriod(x,period,'created_at',anchor));
       const shop=sum(a,'shop_share'),paid=sum(delivered,'amount');
       return `<tr><td>${esc(t.full_name)}</td><td>${a.length}</td><td>${money(sum(a,'amount'))}</td><td>${money(sum(a,'barber_share'))}</td><td>${money(shop)}</td><td>${money(paid)}</td><td>${money(Math.max(0,shop-paid))}</td></tr>`;
     }).join('');
   }
   function renderTeam(){
     if(!isAdmin())return;
-    const period=$('report-period').value;
+    const period=$('report-period').value, anchor=selectedAnchor('report');
     $('team-rows').innerHTML=team.map(t=>{
-      const a=sales.filter(x=>x.barber_id===t.id&&inPeriod(x,period));
+      const a=sales.filter(x=>x.barber_id===t.id&&inPeriod(x,period,'created_at',anchor));
       return `<tr><td>${esc(t.full_name)}</td><td>${esc(t.username)}</td><td>${t.role==='admin'?'Administrador':'Barbero'}</td><td>${Math.round(Number(t.commission_rate)*100)}%</td><td>${a.length}</td><td>${money(a.reduce((v,x)=>v+Number(x.amount),0))}</td></tr>`;
     }).join('');
   }
@@ -266,6 +312,9 @@
   $('sale-type').addEventListener('change',updatePrice);
   $('dashboard-period').addEventListener('change',renderDashboard);
   $('balance-period').addEventListener('change',renderBalance);
+  $('dashboard-date').addEventListener('change',renderDashboard);
+  $('balance-date').addEventListener('change',renderBalance);
+  $('report-date').addEventListener('change',()=>{renderReports();renderTeam();});
   $('balance-rows').addEventListener('click',e=>{
     const button=e.target.closest('[data-delete-sale]');
     if(button)deleteSale(button.dataset.deleteSale,button);
@@ -275,8 +324,11 @@
     e.preventDefault();const s=splitFor($('sale-type').value);
     const button=$('sale-form').querySelector('button[type="submit"]');button.disabled=true;button.textContent='Guardando…';
     try{
-      await api('sales',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({barber_id:session.user.id,service_type:$('sale-type').value,amount:s.price,barber_share:s.barber,shop_share:s.shop,payment_method:$('sale-method').value})});
-      $('sale-form').reset();updatePrice();await refresh();toast('Corte guardado correctamente.');showPage('dashboard');
+      const chosen=$('sale-date').value||localDateInputValue();
+      const [yy,mm,dd]=chosen.split('-').map(Number);
+      const serviceDate=new Date(yy,mm-1,dd,12,0,0,0).toISOString();
+      await api('sales',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({barber_id:session.user.id,service_type:$('sale-type').value,amount:s.price,barber_share:s.barber,shop_share:s.shop,payment_method:$('sale-method').value,created_at:serviceDate})});
+      $('sale-form').reset();$('sale-date').value=localDateInputValue();updatePrice();await refresh();toast('Corte guardado correctamente.');showPage('dashboard');
     }catch(err){toast('No se pudo guardar el corte: '+err.message);}
     finally{button.disabled=false;button.textContent='Guardar corte';}
   });
@@ -297,5 +349,7 @@
     finally{button.disabled=false;button.textContent='Guardar gasto';}
   });
   updatePrice();
+  const today=localDateInputValue();
+  ['sale-date','dashboard-date','balance-date','report-date'].forEach(id=>{if($(id))$(id).value=today;});
   $('today-label').textContent=new Date().toLocaleDateString('es-CO');
 })();
